@@ -1,0 +1,15 @@
+{
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.2",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^10.6.1",
+    "tailwind": "^4.0.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

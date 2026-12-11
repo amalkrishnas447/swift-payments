@@ -1,0 +1,102 @@
+
+import { useState, useContext } from "react";
+import { AuthContext } from "../../authContext.jsx";
+
+const Acc = () => {
+    const [pin, setpin] = useState("");
+    const [loading, setloading] = useState(false);
+    const [message, setmessage] = useState("");
+    const [success, setsuccess] = useState(null);
+
+    const { token } = useContext(AuthContext);
+
+    const check = async () => {
+        setmessage("");
+        setsuccess(null);
+
+        if (!pin) {
+            setmessage("Please enter your PIN");
+            setsuccess(false);
+            return;
+        }
+
+        if (!token) {
+            setmessage("Please login again");
+            setsuccess(false);
+            return;
+        }
+
+        try {
+            setloading(true);
+
+            const response = await fetch(
+                "http://localhost:5000/api/user/account-number",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ pin: String(pin) })
+                }
+            );
+
+            const data = await response.json();
+
+            if (data.success) {
+                setsuccess(true);
+                setmessage(data.message);
+                setpin("");
+            } else {
+                setsuccess(false);
+                setmessage(data.message || "Unable to retrieve account number");
+            }
+
+        } catch (error) {
+            console.error("Account number error:", error);
+            setsuccess(false);
+            setmessage("Unable to check your account number");
+        } finally {
+            setloading(false);
+        }
+    };
+
+    return (
+        <div className="bg-[#0B1F3A] min-h-screen flex items-center justify-center">
+            <div className="border border-white gap-4 rounded-xl p-10 flex flex-col items-center justify-center">
+
+                <h1 className="text-white">
+                    Enter PIN To Check Account Number
+                </h1>
+
+                <input
+                    value={pin}
+                    onChange={(e) => setpin(e.target.value)}
+                    type="password"
+                    maxLength={4}
+                    placeholder="Enter PIN"
+                    className="bg-white border-black rounded-md p-2 text-black"
+                />
+
+                <button
+                    onClick={check}
+                    disabled={loading}
+                    className="p-4 cursor-pointer bg-[#0B1F3A] border border-2 border-white  text-white rounded-xl"
+                >
+                    {loading ? "Checking..." : "Check Account Number"}
+                </button>
+
+                {message && (
+                    <p className={success
+                        ? "text-green-400 font-semibold"
+                        : "text-red-400 font-semibold"
+                    }>
+                        {message}
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default Acc;
